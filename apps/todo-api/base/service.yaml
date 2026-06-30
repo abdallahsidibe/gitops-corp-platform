@@ -1,0 +1,53 @@
+---
+# Service stable : reçoit tout le trafic en production normale
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-api-stable
+  labels:
+    app: todo-api
+    role: stable
+spec:
+  type: ClusterIP
+  selector:
+    app: todo-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
+# Service canary : reçoit le % de trafic défini dans le Rollout
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-api-canary
+  labels:
+    app: todo-api
+    role: canary
+spec:
+  type: ClusterIP
+  selector:
+    app: todo-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
+# Service principal (alias pour port-forward local et accès interne)
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-api
+  labels:
+    app: todo-api
+spec:
+  type: ClusterIP
+  selector:
+    app: todo-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
