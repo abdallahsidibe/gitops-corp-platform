@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-rbac-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  policy.default: role:view
+
+  policy.csv: |
+    # ── Rôle view : lecture seule sur toutes les apps ──
+    p, role:view, applications, get,    */*, allow
+    p, role:view, applications, list,   */*, allow
+    p, role:view, logs,         get,    */*, allow
+
+    # ── Rôle sync : peut déclencher un sync mais pas modifier les apps ──
+    p, role:sync, applications, get,    */*, allow
+    p, role:sync, applications, list,   */*, allow
+    p, role:sync, applications, sync,   */*, allow
+    p, role:sync, logs,         get,    */*, allow
+
+    # ── Rôle override : peut forcer un sync et gérer les rollouts ──
+    p, role:override, applications, get,      */*, allow
+    p, role:override, applications, list,     */*, allow
+    p, role:override, applications, sync,     */*, allow
+    p, role:override, applications, override, */*, allow
+    p, role:override, applications, action,   */*, allow
+    p, role:override, logs,         get,      */*, allow
+
+    # ── Bindings utilisateurs/groupes ──
+    # Adapter les noms selon votre SSO ou comptes ArgoCD locaux
+    g, corp-platform:viewers,   role:view
+    g, corp-platform:developers, role:sync
+    g, corp-platform:leads,     role:override
+    g, admin,                   role:admin
