@@ -1,0 +1,35 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: corp-platform-infra
+  namespace: flux-system
+  labels:
+    team: corp-platform
+spec:
+  # Intervalle de réconciliation (drift detection)
+  interval: 1h
+
+  # Chemin vers les fichiers .tf dans ce repo
+  path: ./infrastructure/terraform
+
+  # Référence au GitRepository Flux pointant sur ce repo
+  sourceRef:
+    kind: GitRepository
+    name: gitops-corp-platform
+    namespace: flux-system
+
+  # Plan lisible par un humain (stocké dans un ConfigMap)
+  storeReadablePlan: human
+
+  # Approbation automatique des plans (pas de gate manuel)
+  approvePlan: auto
+
+  # State stocké dans un Kubernetes Secret (jamais local, jamais committé)
+  # Le Terraform Controller gère ce Secret automatiquement
+  writeOutputsToSecret:
+    name: corp-platform-infra-outputs
+
+  # Variables passées via Secret K8s (pas de .tfvars committé)
+  vars:
+    - name: team_name
+      value: corp-platform
