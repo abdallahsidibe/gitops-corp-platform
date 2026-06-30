@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: todo-api-prod
+  labels:
+    environment: prod
+    team: corp-platform
+    app.kubernetes.io/name: todo-api
+    app.kubernetes.io/part-of: todo

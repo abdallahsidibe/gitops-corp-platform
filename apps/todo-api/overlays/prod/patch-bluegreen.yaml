@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: todo-api
+spec:
+  # Stratégie blue/green pour la prod
+  # Bascule instantanée, rollback en 1 clic, pas de downtime
+  strategy:
+    blueGreen:
+      activeService: todo-api-stable
+      previewService: todo-api-canary
+      autoPromotionEnabled: false      # Promotion manuelle obligatoire
+      scaleDownDelaySeconds: 30        # Garder l'ancienne version 30s après bascule
