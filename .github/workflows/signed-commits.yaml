@@ -1,0 +1,45 @@
+name: Enforce Signed Commits
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  check-signatures:
+    name: Vérifier que tous les commits sont signés
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier la signature GPG de chaque commit de la PR
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+
+          echo "Vérification des commits entre $BASE et $HEAD"
+
+          UNSIGNED=0
+          while IFS= read -r commit; do
+            VERIFY=$(git verify-commit "$commit" 2>&1)
+            if echo "$VERIFY" | grep -q "Good signature"; then
+              echo "✓ $commit — signé"
+            else
+              echo "✗ $commit — NON SIGNÉ"
+              UNSIGNED=$((UNSIGNED + 1))
+            fi
+          done < <(git log --format="%H" "${BASE}..${HEAD}")
+
+          if [ "$UNSIGNED" -gt 0 ]; then
+            echo ""
+            echo "ERREUR: $UNSIGNED commit(s) non signé(s) détecté(s)."
+            echo "Configurez GPG signing : git config commit.gpgsign true"
+            exit 1
+          fi
+
+          echo ""
+          echo "✓ Tous les commits sont signés GPG"
